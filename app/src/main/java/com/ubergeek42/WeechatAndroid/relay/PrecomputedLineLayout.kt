@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.text.Layout
+import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -138,7 +139,13 @@ class PrecomputedLineLayout {
             else                -> prefixOffset + consumedPrefixWidth + nickSuffixWidth + cached.plusWidth
         }
 
-        leadingMessageIndent = prefixOffset + consumedPrefixWidth + nickSuffixWidth + cached.plusWidth - messageOffset
+        val hasHeader = timestamp != null || prefix.isNotEmpty() || enclosePrefix
+        val messageOnNewLine = alignment == Alignment.Timestamp && hasHeader && message.isNotEmpty()
+
+        leadingMessageIndent = when {
+            messageOnNewLine -> 0f
+            else             -> prefixOffset + consumedPrefixWidth + nickSuffixWidth + cached.plusWidth - messageOffset
+        }
 
         prefixLayout = StaticLayout.Builder.obtain(prefix, 0, fittingPrefixChars, textPaint, Int.MAX_VALUE)
                 .setIncludePad(false)
@@ -148,7 +155,11 @@ class PrecomputedLineLayout {
                 .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY)
                 .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL)
                 .build()
-        messagePrecomputedText = PrecomputedTextCompat.create(message, messagePrecomputedTextParams)
+        val messageToLayout: CharSequence = when {
+            messageOnNewLine -> SpannableStringBuilder("\n").append(message)
+            else             -> message
+        }
+        messagePrecomputedText = PrecomputedTextCompat.create(messageToLayout, messagePrecomputedTextParams)
     }
 
     @SuppressLint("WrongConstant") // Layout.BREAK_STRATEGY_HIGH_QUALITY
