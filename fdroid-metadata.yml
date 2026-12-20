@@ -1,0 +1,13 @@
+Categories:
+  - Internet
+  - Messaging
+License: Apache-2.0
+WebSite: https://github.com/ubergeek42/weechat-android/wiki
+SourceCode: https://github.com/ubergeek42/weechat-android
+IssueTracker: https://github.com/ubergeek42/weechat-android/issues
+
+AutoName: Weechat-Android
+Name: WeeChat Android
+Summary: WeeChat relay client for Android
+Description: |
+  Custom fork build of WeeChat Android distributed via a private F-Droid repository.
